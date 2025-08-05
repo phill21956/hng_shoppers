@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hng_shoppers/controllers/product_details_controller.dart';
 import 'package:hng_shoppers/models/cart_model.dart';
 import 'package:hng_shoppers/views/product_details/product_details.dart';
 
-class CartListViewWidget extends StatelessWidget {
+class CartListViewWidget extends ConsumerWidget {
   const CartListViewWidget({
     super.key,
     required this.cartItems,
@@ -13,8 +13,8 @@ class CartListViewWidget extends StatelessWidget {
   final List<Order> cartItems;
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(ProductDetailsController());
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(productDetailsControllerProvider.notifier);
     return Expanded(
       child: ListView.builder(
           shrinkWrap: true,

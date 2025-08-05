@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hng_shoppers/controllers/product_controller.dart';
-import 'package:hng_shoppers/views/auth/login.dart';
 import 'package:hng_shoppers/widgets/profile_pic_widget.dart';
 import 'package:hng_shoppers/widgets/service_loading_widget.dart';
 import 'components/product_view_builder.dart';
 
-class ProductPage extends StatelessWidget {
+class ProductPage extends ConsumerWidget {
   final _createProductFormKey = GlobalKey<FormState>();
   ProductPage({super.key});
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(ProductController());
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(productControllerProvider.notifier);
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -31,12 +30,10 @@ class ProductPage extends StatelessWidget {
           ),
         ],
       ),
-      body: Obx(() {
-        final future = controller.getProducts.value;
-        return future == null
+      body: controller.getProducts == null
             ? const ServiceLoading()
             : FutureBuilder(
-                future: future,
+                future: controller.getProducts                    ,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const ServiceLoading();
@@ -48,10 +45,9 @@ class ProductPage extends StatelessWidget {
                     return ProductViewBuilder(productItemModel: snapshot.data!);
                   }
                 },
-              );
-      }),
+              ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Get.bottomSheet(Container(
+        onPressed: () =>Container(
           decoration: const BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.only(
@@ -68,7 +64,7 @@ class ProductPage extends StatelessWidget {
                   PicturePickerWidget(controller: controller),
                   const SizedBox(height: 10),
                   TextFormField(
-                    controller: controller.productNameController.value,
+                    controller: controller.productNameController,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your product name';
@@ -76,12 +72,12 @@ class ProductPage extends StatelessWidget {
                       return null;
                     },
                     onChanged: (value) {
-                      controller.productNameController.value.text = value;
+                      controller.productNameController.text = value;
                     },
                     decoration: const InputDecoration(hintText: 'Product name'),
                   ),
                   TextFormField(
-                    controller: controller.productPriceController.value,
+                    controller: controller.productPriceController,
                     keyboardType: TextInputType.number,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
@@ -90,17 +86,16 @@ class ProductPage extends StatelessWidget {
                       return null;
                     },
                     onChanged: (value) {
-                      controller.productPriceController.value.text = value;
+                      controller.productPriceController.text = value;
                     },
                     decoration:
                         const InputDecoration(hintText: 'Product price'),
                   ),
                   const SizedBox(height: 30),
-                  Obx(
-                    () => ElevatedButton(
+                  ElevatedButton(
                       onPressed: () {
                         if (_createProductFormKey.currentState!.validate()) {
-                          controller.createProduct();
+                          controller.createProduct(context);
                         }
                       },
                       style: ElevatedButton.styleFrom(
@@ -110,19 +105,19 @@ class ProductPage extends StatelessWidget {
                         minimumSize: const Size(double.infinity, 48),
                         shape: const StadiumBorder(),
                       ),
-                      child: controller.isLoading.value
+                      child: controller.isLoading
                           ? const CircularProgressIndicator(
                               color: Colors.white,
                             )
                           : const Text("Create Product"),
                     ),
-                  ),
+                  
                   const SizedBox(height: 40),
                 ],
               ),
             ),
           ),
-        )),
+        ),
         child: const Icon(Icons.add_outlined),
       ),
     );
@@ -144,7 +139,7 @@ class ProductPage extends StatelessWidget {
             ),
             TextButton(
               onPressed: () {
-                Get.offAll(SignInScreen());
+               // Get.offAll(SignInScreen());
               },
               child: const Text("Yes"),
             ),

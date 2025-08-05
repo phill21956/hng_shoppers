@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:hng_shoppers/constants/colors.dart';
-import 'package:hng_shoppers/controllers/product_details_controller.dart';
 import 'package:hng_shoppers/views/cart_page/cart_page.dart';
 import 'package:hng_shoppers/views/product_page/productPage.dart';
 
@@ -25,7 +23,7 @@ class _BottomNavigationsState extends State<BottomNavigations> {
 
   @override
   Widget build(BuildContext context) {
-    Get.put(ProductDetailsController());
+   // Get.put(ProductDetailsController());
     return Scaffold(
       body: _pages[_selectedTab],
       bottomNavigationBar: BottomNavigationBar(

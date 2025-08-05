@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hng_shoppers/constants/colors.dart';
 import 'package:hng_shoppers/controllers/login_controller.dart';
 import 'package:hng_shoppers/controllers/otp_controller.dart';
 
-class VerificationScreen extends StatelessWidget {
+class VerificationScreen extends ConsumerWidget {
   const VerificationScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(OtpController());
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(otpControllerProvider.notifier);
     return Scaffold(
       backgroundColor: Colors.white,
       body: LogoWithTitle(
@@ -21,21 +21,21 @@ class VerificationScreen extends StatelessWidget {
           SizedBox(height: MediaQuery.of(context).size.height * 0.04),
           const OtpTextFieldWidget(),
           const SizedBox(height: 24),
-          Obx(() => ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  backgroundColor: const Color(0xFF00BF6D),
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(double.infinity, 48),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(16)),
-                  ),
-                ),
-                child: controller.isLoading.value
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text("Continue"),
-              )),
+          ElevatedButton(
+            onPressed: () {},
+            style: ElevatedButton.styleFrom(
+              elevation: 0,
+              backgroundColor: const Color(0xFF00BF6D),
+              foregroundColor: Colors.white,
+              minimumSize: const Size(double.infinity, 48),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(16)),
+              ),
+            ),
+            child: controller.isLoading
+                ? const CircularProgressIndicator(color: Colors.white)
+                : const Text("Continue"),
+          ),
           const SizedBox(height: 30),
           const Center(
             child: Text("Haven’t received the code yet?",
@@ -45,30 +45,28 @@ class VerificationScreen extends StatelessWidget {
                     fontSize: 14)),
           ),
           Center(
-            child: Obx(
-              () => TextButton(
-                onPressed: () {
-                  if (controller.counter.value == 0) {
-                    controller.startTimer();
-                    controller.resentOtp();
-                  }
-                },
-                child: controller.counter.value == 0
-                    ? const Text(
-                        "Resend OTP.",
-                        style: TextStyle(
-                            color: AppTheme.greenColor,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 12),
-                      )
-                    : Text(
-                        "Tap here to resend OTP in ${controller.counter.value}.",
-                        style: const TextStyle(
-                            color: Color(0xff777777),
-                            fontWeight: FontWeight.w400,
-                            fontSize: 12),
-                      ),
-              ),
+            child: TextButton(
+              onPressed: () {
+                if (controller.counter == 0) {
+                  controller.startTimer();
+                  controller.resentOtp();
+                }
+              },
+              child: controller.counter == 0
+                  ? const Text(
+                      "Resend OTP.",
+                      style: TextStyle(
+                          color: AppTheme.greenColor,
+                          fontWeight: FontWeight.w400,
+                          fontSize: 12),
+                    )
+                  : Text(
+                      "Tap here to resend OTP in ${controller.counter}.",
+                      style: const TextStyle(
+                          color: Color(0xff777777),
+                          fontWeight: FontWeight.w400,
+                          fontSize: 12),
+                    ),
             ),
           ),
         ],
@@ -140,12 +138,12 @@ class LogoWithTitle extends StatelessWidget {
   }
 }
 
-class OtpTextFieldWidget extends StatelessWidget {
+class OtpTextFieldWidget extends ConsumerWidget {
   const OtpTextFieldWidget({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(OtpController());
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(otpControllerProvider.notifier);
     return OtpTextField(
       numberOfFields: 5,
       fillColor: AppTheme.fillColor,
@@ -158,7 +156,7 @@ class OtpTextFieldWidget extends StatelessWidget {
       showFieldAsBox: true,
       textStyle: const TextStyle(color: Colors.black),
       onSubmit: (value) {
-        controller.verifyOtp(value);
+        controller.verifyOtp(value, context);
       },
     );
   }

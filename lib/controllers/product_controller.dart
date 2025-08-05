@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:hng_shoppers/constants/constants.dart';
 import 'package:hng_shoppers/constants/toast.dart';
 import 'package:hng_shoppers/controllers/login_controller.dart';
@@ -9,40 +8,47 @@ import 'package:hng_shoppers/models/product_model.dart';
 import 'package:hng_shoppers/network/service_call.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+part 'product_controller.g.dart';
 
-class ProductController extends GetxController {
-  RxList<Product> products = RxList([]);
-  Rx<TextEditingController> productNameController = TextEditingController().obs;
-  Rx<TextEditingController> productPriceController =
-      TextEditingController().obs;
-  Rx<File?> selectedImage = Rx<File?>(null);
-  final RxBool isLoading = false.obs;
-  Rx<Future<List<Product>>?> getProducts = Rx<Future<List<Product>>?>(null);
+@riverpod
+class ProductController extends _$ProductController {
+  @override
+  void build() {
+    loadProducts();
+  }
+
+  List<Product> products = [];
+  TextEditingController productNameController = TextEditingController();
+  TextEditingController productPriceController = TextEditingController();
+  File? selectedImage;
+  bool isLoading = false;
+  Future<List<Product>>? getProducts = Future.value([]);
 
   Future<void> pickImage() async {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
     if (image != null) {
-      selectedImage.value = File(image.path);
+      selectedImage = File(image.path);
     }
   }
 
-  Future<void> createProduct() async {
-    if (selectedImage.value == null ||
-        productNameController.value.text.isEmpty ||
-        productPriceController.value.text.isEmpty) {
+  Future<void> createProduct(BuildContext context) async {
+    if (selectedImage == null ||
+        productNameController.text.isEmpty ||
+        productPriceController.text.isEmpty) {
       toast(message: 'All fields are required, including the image.');
       return;
     }
     try {
-      isLoading.value = true;
+      isLoading = true;
       final uri = Uri.parse('${baseUrl}product/createProduct');
       final request = http.MultipartRequest('POST', uri)
-        ..fields['product'] = productNameController.value.text
-        ..fields['price'] = productPriceController.value.text
+        ..fields['product'] = productNameController.text
+        ..fields['price'] = productPriceController.text
         ..files.add(await http.MultipartFile.fromPath(
-            'productImage', selectedImage.value!.path))
+            'productImage', selectedImage!.path))
         ..headers.addAll({
           'Accept': 'application/json',
           'Content-Type': 'multipart/form-data',
@@ -50,22 +56,22 @@ class ProductController extends GetxController {
         });
       final response = await request.send();
 
-      isLoading.value = false;
+      isLoading = false;
       final responseData = await response.stream.bytesToString();
       print('resData - ${response.statusCode} - $responseData');
       if (response.statusCode == 200) {
         toast(message: 'Product successfully created');
         await loadProducts();
-        productNameController.value.clear();
-        productPriceController.value.clear();
-        selectedImage.value = null;
-        Get.back();
+        productNameController.clear();
+        productPriceController.clear();
+        selectedImage = null;
+        Navigator.of(context).pop();
       } else {
         print('resData - $responseData');
         toast(message: responseData);
       }
     } catch (e) {
-      isLoading.value = false;
+      isLoading = false;
       print('resData - $e');
       toast(message: 'An error occurred: $e');
     }
@@ -92,7 +98,7 @@ class ProductController extends GetxController {
   }
 
   loadProducts() async {
-    getProducts.value = getProduct();
+    getProducts = getProduct();
   }
 
   deleteProduct(String id) async {
@@ -113,11 +119,5 @@ class ProductController extends GetxController {
       print('ddata - $e');
       toast(message: 'An error occurred: $e');
     }
-  }
-
-  @override
-  void onReady() {
-    super.onReady();
-    loadProducts();
   }
 }

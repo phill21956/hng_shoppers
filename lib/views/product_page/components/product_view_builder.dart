@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hng_shoppers/controllers/product_controller.dart';
 import 'package:hng_shoppers/models/product_model.dart';
 import 'package:hng_shoppers/views/product_details/product_details.dart';
 import 'package:hng_shoppers/widgets/prodCardWidget.dart';
 
-class ProductViewBuilder extends StatelessWidget {
+class ProductViewBuilder extends ConsumerWidget {
   const ProductViewBuilder({
     super.key,
     required this.productItemModel,
   });
   final List<Product> productItemModel;
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(ProductController());
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(productControllerProvider.notifier);
     return Padding(
       padding: const EdgeInsets.all(20),
       child: GridView.builder(

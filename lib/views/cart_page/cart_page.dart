@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hng_shoppers/controllers/product_details_controller.dart';
 import 'package:hng_shoppers/views/bottom_nav_bar.dart';
 import 'package:hng_shoppers/views/cart_page/components/cart_listview_widget.dart';
 import 'package:hng_shoppers/views/check_out_page.dart';
 import 'package:hng_shoppers/widgets/service_loading_widget.dart';
 
-class CartPage extends StatelessWidget {
+class CartPage extends ConsumerWidget {
   const CartPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(ProductDetailsController());
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(productDetailsControllerProvider.notifier);
     controller.loadProducts();
     return WillPopScope(
       onWillPop: () async {
@@ -29,12 +29,10 @@ class CartPage extends StatelessWidget {
             centerTitle: true,
             elevation: 5,
             shadowColor: Colors.black),
-        body: Obx(() {
-          final future = controller.getOrders.value;
-          return future == null
+        body:  controller.getOrders == null
               ? const ServiceLoading()
               : FutureBuilder(
-                  future: future,
+                  future: controller.getOrders,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const ServiceLoading();
@@ -80,8 +78,7 @@ class CartPage extends StatelessWidget {
                       );
                     }
                   },
-                );
-        }),
+                )
       ),
     );
   }

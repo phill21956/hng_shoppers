@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hng_shoppers/controllers/login_controller.dart';
 import 'package:hng_shoppers/views/auth/sign_up.dart';
 
-class SignInScreen extends StatelessWidget {
+class SignInScreen extends ConsumerWidget {
   final _formKey = GlobalKey<FormState>();
 
   SignInScreen({super.key});
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(LoginController());
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(loginControllerProvider.notifier);
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -38,7 +38,7 @@ class SignInScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         CustomTextFormField(
-                          controller: controller.loginEmailController.value,
+                          controller: controller.loginEmailController,
                           hintText: 'Email',
                           keyboardType: TextInputType.emailAddress,
                           validator: (value) {
@@ -53,12 +53,12 @@ class SignInScreen extends StatelessWidget {
                             return null; // Valid case
                           },
                           onChanged: (value) {
-                            controller.loginEmailController.value.text = value;
+                            controller.loginEmailController.text = value;
                           },
                         ),
                         const SizedBox(height: 16.0),
                         CustomTextFormField(
-                          controller: controller.loginPasswordController.value,
+                          controller: controller.loginPasswordController,
                           hintText: 'Password',
                           obscureText: true,
                           validator: (value) {
@@ -72,31 +72,27 @@ class SignInScreen extends StatelessWidget {
                             return null; // Valid case
                           },
                           onChanged: (value) {
-                            controller.loginPasswordController.value.text =
-                                value;
+                            controller.loginPasswordController.text = value;
                           },
                         ),
-                       
                         const SizedBox(height: 16.0),
-                        Obx(
-                          () => ElevatedButton(
-                            onPressed: () {
-                              if (_formKey.currentState!.validate()) {
-                                controller.login();
-                              }
-                            },
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              backgroundColor: const Color(0xFF00BF6D),
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size(double.infinity, 48),
-                              shape: const StadiumBorder(),
-                            ),
-                            child: controller.isLoading.value
-                                ? const CircularProgressIndicator(
-                                    color: Colors.white)
-                                : const Text("Sign in"),
+                        ElevatedButton(
+                          onPressed: () {
+                            if (_formKey.currentState!.validate()) {
+                              controller.login(context);
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
+                            backgroundColor: const Color(0xFF00BF6D),
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(double.infinity, 48),
+                            shape: const StadiumBorder(),
                           ),
+                          child: controller.isLoading
+                              ? const CircularProgressIndicator(
+                                  color: Colors.white)
+                              : const Text("Sign in"),
                         ),
                         const SizedBox(height: 16.0),
                         TextButton(

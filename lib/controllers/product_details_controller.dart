@@ -1,6 +1,5 @@
 import 'dart:convert';
-
-import 'package:get/get.dart';
+import 'package:flutter/material.dart';
 import 'package:hng_shoppers/constants/toast.dart';
 import 'package:hng_shoppers/controllers/login_controller.dart';
 import 'package:hng_shoppers/controllers/sign_up_controller.dart';
@@ -8,12 +7,21 @@ import 'package:hng_shoppers/models/cart_model.dart';
 import 'package:hng_shoppers/models/error_response_model.dart';
 import 'package:hng_shoppers/network/service_call.dart';
 import 'package:hng_shoppers/views/bottom_nav_bar.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-class ProductDetailsController extends GetxController {
-  final RxBool isLoading = false.obs;
-  RxInt qty = 1.obs;
-  RxInt qtyPrice = 0.obs;
-  Rx<Future<List<Order>>?> getOrders = Rx<Future<List<Order>>?>(null);
+part 'product_details_controller.g.dart';
+
+@riverpod
+class ProductDetailsController extends _$ProductDetailsController {
+  @override
+  void build() {
+    // Initial setup if needed
+    loadProducts();
+  }
+  bool isLoading = false;
+  int qty = 1;
+  int qtyPrice = 0;
+  Future<List<Order>>? getOrders = Future.value([]);
 
   Future<List<Order>>? getOrder() async {
     try {
@@ -36,26 +44,29 @@ class ProductDetailsController extends GetxController {
     }
   }
 
-  Future<void> addToCart(String id) async {
-    final loginModel = {"productId": id, "quantity": qty.value};
+  Future<void> addToCart(String id, BuildContext context) async {
+    final loginModel = {"productId": id, "quantity": qty};
     try {
-      isLoading.value = true;
+      isLoading = true;
       final res = await httpPost(
           url: 'orders/createOrder',
           body: jsonEncode(loginModel),
           token: loginResponseModel.token);
       print('Data - ${res.statusCode}-${res.body}');
-      isLoading.value = false;
+      isLoading = false;
       if (res.statusCode == 200) {
         toast(message: 'Order successfully created');
-        qty.value = 1;
+        qty = 1;
         await loadProducts();
-        Get.off(const BottomNavigations());
+       
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (context) => const BottomNavigations()),
+        );
       } else {
         errorResponseMethod(res);
       }
     } catch (e) {
-      isLoading.value = false;
+      isLoading  = false;
       print('ddata - $e');
       toast(message: 'An error occurred: $e');
     }
@@ -83,8 +94,8 @@ class ProductDetailsController extends GetxController {
 
   String getPrice(int price) {
     try {
-      qtyPrice = price.obs;
-      qtyPrice.value = qty.value * price;
+      qtyPrice = price;
+      qtyPrice = qty  * price;
 
       return qtyPrice.toString();
     } catch (e) {
@@ -103,12 +114,8 @@ class ProductDetailsController extends GetxController {
   }
 
   loadProducts() async {
-    getOrders.value = getOrder();
+    getOrders = getOrder();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-    loadProducts();
-  }
+ 
 }

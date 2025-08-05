@@ -1,28 +1,13 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:hng_shoppers/views/auth/login.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hng_shoppers/providers/splash_provider.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
-}
-
-class _SplashScreenState extends State<SplashScreen> {
-  @override
-  void initState() {
-    super.initState();
-    Timer(
-        const Duration(seconds: 3),
-        () => Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => SignInScreen()),
-            ));
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(splashControllerProvider.notifier).navigateAfterDelay(context);
     return Scaffold(
       backgroundColor: Colors.white,
       body: Center(

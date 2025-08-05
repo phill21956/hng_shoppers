@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hng_shoppers/constants/colors.dart';
 import 'package:hng_shoppers/controllers/sign_up_controller.dart';
 import 'package:hng_shoppers/views/auth/login.dart';
 
-class SignUpScreen extends StatelessWidget {
+class SignUpScreen extends ConsumerWidget {
   final _formKey = GlobalKey<FormState>();
 
   SignUpScreen({super.key});
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(SignUpController());
+  Widget build(BuildContext context, WidgetRef ref) {
+    final signUpState = ref.watch(signUpControllerProvider.notifier);
+    final controller = ref.read(signUpControllerProvider.notifier);
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -38,11 +40,13 @@ class SignUpScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       CustomTextFormField(
-                        controller: controller.nameController.value,
+                        controller: controller.nameController,
                         hintText: 'Full name',
                         textInputAction: TextInputAction.next,
                         onChanged: (value) {
-                          controller.nameController.value.text = value;
+                         signUpState
+                              .nameController
+                              .text = value;
                         },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -53,7 +57,7 @@ class SignUpScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 16.0),
                       CustomTextFormField(
-                        controller: controller.emailController.value,
+                        controller: controller.emailController,
                         hintText: 'Email',
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
@@ -69,12 +73,12 @@ class SignUpScreen extends StatelessWidget {
                           return null; // Valid case
                         },
                         onChanged: (value) {
-                          controller.emailController.value.text = value;
+                          signUpState.emailController.text = value;
                         },
                       ),
                       const SizedBox(height: 16.0),
                       CustomTextFormField(
-                        controller: controller.passwordController.value,
+                        controller: controller.passwordController,
                         hintText: 'Password',
                         textInputAction: TextInputAction.next,
                         obscureText: true,
@@ -89,12 +93,12 @@ class SignUpScreen extends StatelessWidget {
                           return null; // Valid case
                         },
                         onChanged: (value) {
-                          controller.passwordController.value.text = value;
+                          signUpState.passwordController.text = value;
                         },
                       ),
                       const SizedBox(height: 16.0),
                       CustomTextFormField(
-                        controller: controller.confirmPasswordController.value,
+                        controller: controller.confirmPasswordController,
                         hintText: 'Confirm Password',
                         obscureText: true,
                         textInputAction: TextInputAction.done,
@@ -113,31 +117,28 @@ class SignUpScreen extends StatelessWidget {
                           return null; // Valid case
                         },
                         onChanged: (value) {
-                          controller.confirmPasswordController.value.text =
-                              value;
+                          signUpState.confirmPasswordController.text = value;
                         },
                       ),
                       const SizedBox(height: 16.0),
-                      Obx(
-                        () => ElevatedButton(
-                          onPressed: () {
-                            if (_formKey.currentState!.validate()) {
-                              controller.signUp();
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            elevation: 0,
-                            backgroundColor: const Color(0xFF00BF6D),
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(double.infinity, 48),
-                            shape: const StadiumBorder(),
-                          ),
-                          child: controller.isLoading.value
-                              ? const CircularProgressIndicator(
-                                  color: Colors.white,
-                                )
-                              : const Text("Sign Up"),
+                      ElevatedButton(
+                        onPressed: () {
+                          if (_formKey.currentState!.validate()) {
+                            signUpState.signUp(context);
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          backgroundColor: const Color(0xFF00BF6D),
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(double.infinity, 48),
+                          shape: const StadiumBorder(),
                         ),
+                        child: controller.isLoading
+                            ? const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : const Text("Sign Up"),
                       ),
                       const SizedBox(height: 16.0),
                       TextButton(

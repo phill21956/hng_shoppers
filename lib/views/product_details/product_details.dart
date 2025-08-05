@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hng_shoppers/constants/colors.dart';
 import 'package:hng_shoppers/controllers/product_details_controller.dart';
 import 'package:hng_shoppers/views/product_details/components/rounded_button_widget.dart';
 
-class ProductDetailsPage extends StatelessWidget {
+class ProductDetailsPage extends ConsumerWidget {
   const ProductDetailsPage({
     super.key,
     required this.imageUrl,
@@ -15,8 +15,8 @@ class ProductDetailsPage extends StatelessWidget {
   final String imageUrl, name, productId;
   final int price;
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(ProductDetailsController());
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(productDetailsControllerProvider.notifier);
     print('prodId - $productId');
     return Scaffold(
       body: SafeArea(
@@ -45,14 +45,12 @@ class ProductDetailsPage extends StatelessWidget {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Obx(
-                          () => Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: Text(
-                              "₦ ${controller.getPrice(price)}",
-                              style: const TextStyle(
-                                  fontSize: 20, fontWeight: FontWeight.w600),
-                            ),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: Text(
+                            "₦ ${controller.getPrice(price)}",
+                            style: const TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.w600),
                           ),
                         ),
                         const Spacer(),
@@ -60,13 +58,11 @@ class ProductDetailsPage extends StatelessWidget {
                           icon: Icons.remove,
                           press: controller.remove,
                         ),
-                        Obx(
-                          () => Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Text(
-                              "${controller.qty}",
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Text(
+                            "${controller.qty}",
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
                         Padding(
@@ -80,20 +76,19 @@ class ProductDetailsPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 60),
-                    Obx(
-                      () => ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.greenColor,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(double.infinity, 48),
-                            shape: const StadiumBorder(),
-                          ),
-                          onPressed: () => controller.addToCart(productId),
-                          child: controller.isLoading.value
-                              ? const CircularProgressIndicator(
-                                  color: Colors.white)
-                              : const Text('Add to Cart')),
-                    ),
+                    ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.greenColor,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(double.infinity, 48),
+                          shape: const StadiumBorder(),
+                        ),
+                        onPressed: () =>
+                            controller.addToCart(productId, context),
+                        child: controller.isLoading
+                            ? const CircularProgressIndicator(
+                                color: Colors.white)
+                            : const Text('Add to Cart')),
                     const SizedBox(height: 40),
                     const Text(
                       'More Details',

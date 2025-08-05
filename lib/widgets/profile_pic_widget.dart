@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:hng_shoppers/constants/colors.dart';
 import 'package:hng_shoppers/controllers/product_controller.dart';
 
@@ -14,17 +13,15 @@ class PicturePickerWidget extends StatelessWidget {
     return Center(
       child: Stack(
         children: [
-          Obx(() {
-            return SizedBox(
+          SizedBox(
               height: 96,
               width: 96,
               child: CircleAvatar(
-                backgroundImage: controller.selectedImage.value != null
-                    ? FileImage(controller.selectedImage.value!)
+                backgroundImage: controller.selectedImage != null
+                    ? FileImage(controller.selectedImage!)
                     : const AssetImage('assets/empty.png') as ImageProvider,
               ),
-            );
-          }),
+            ),
           Positioned(
             right: 0,
             bottom: 0,

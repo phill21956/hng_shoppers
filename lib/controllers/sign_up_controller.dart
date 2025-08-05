@@ -1,22 +1,26 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:hng_shoppers/constants/toast.dart';
 import 'package:hng_shoppers/models/auth_models/signup_post_model.dart';
 import 'package:hng_shoppers/models/error_response_model.dart';
 import 'package:hng_shoppers/network/service_call.dart';
 import 'package:hng_shoppers/views/auth/login.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-class SignUpController extends GetxController {
-  final RxBool isLoading = false.obs;
-  Rx<TextEditingController> nameController = TextEditingController().obs;
-  Rx<TextEditingController> emailController = TextEditingController().obs;
-  Rx<TextEditingController> passwordController = TextEditingController().obs;
-  Rx<TextEditingController> confirmPasswordController =
-      TextEditingController().obs;
+part 'sign_up_controller.g.dart';
 
-  Future<void> signUp() async {
+@riverpod
+class SignUpController extends _$SignUpController {
+  @override
+  void build() {}
+
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+  bool isLoading = false;
+
+  Future<void> signUp(BuildContext context) async {
     final signUpModel = SignUpPostModel(
       fullname: nameController.value.text,
       email: emailController.value.text,
@@ -24,25 +28,28 @@ class SignUpController extends GetxController {
     );
     print('res - $signUpModel');
     try {
-      isLoading.value = true;
+      isLoading = true;
       final res = await httpPost(
         url: 'user/signUp',
         body: jsonEncode(signUpModel),
       );
       print('signUpData - ${res.statusCode}-${res.body}');
-      isLoading.value = false;
+      isLoading = false;
       if (res.statusCode == 201) {
-        nameController.value.clear();
-        emailController.value.clear();
-        passwordController.value.clear();
-        confirmPasswordController.value.clear();
+        nameController.clear();
+        emailController.clear();
+        passwordController.clear();
+        confirmPasswordController.clear();
         toast(message: 'User successfully created, Login to continue');
-        Get.off(SignInScreen());
+
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (context) => SignInScreen()),
+        );
       } else {
         errorResponseMethod(res);
       }
     } catch (e) {
-      isLoading.value = false;
+      isLoading = false;
       toast(message: 'An error occurred: $e');
     }
   }
